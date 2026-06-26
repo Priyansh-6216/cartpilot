@@ -1,92 +1,100 @@
-# Liquor Procurement Automation System - Setup Script
+# CartPilot: Liquor Procurement Automation System 🛒
 
-This script helps set up the initial database and configuration for the liquor procurement automation system.
+CartPilot is an automated robotic process automation (RPA) and web scraping solution built to streamline liquor procurement. It allows businesses to automatically search for products across multiple distributor portals, compare results (like stock and pricing), and autonomously add selected items to the carts of preferred suppliers.
 
-## Prerequisites
-- Python 3.11+
-- PostgreSQL
-- Playwright browsers
+![CartPilot Preview](frontend/index.html) <!-- Replace with actual screenshot later -->
 
-## Setup Instructions
+## ✨ Features
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd liquor-procurement-automation
-   ```
+* **Multi-Supplier Search**: Query multiple distributor portals simultaneously to find the best prices and availability.
+* **Intelligent Product Matching**: Uses fuzzy logic and brand/size heuristics to ensure accurate product mapping across different supplier catalogs.
+* **Automated Checkout Preparation**: Headless browser automation (via Playwright) logs into supplier portals and automatically adds the desired quantities to your cart.
+* **Responsive Web Interface**: A sleek, modern UI for entering procurement requests and reviewing search results.
+* **Extensible Architecture**: Easily add new suppliers by writing a simple JSON configuration or subclassing the base Python adapter.
 
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   playwright install chromium
-   ```
+---
 
-3. **Set up environment variables**
-   Create a `.env` file in the root directory:
-   ```env
-   DATABASE_URL=postgresql://username:password@localhost/liquor_procurement
-   SUPPLIER_A_USERNAME=
-   SUPPLIER_A_PASSWORD=
-   SUPPLIER_B_USERNAME=
-   SUPPLIER_B_PASSWORD=
-   ```
+## 🚀 Quickstart Guide
 
-4. **Initialize the database**
-   ```bash
-   python -c "
-   from app.database import engine, Base
-   Base.metadata.create_all(bind=engine)
-   print('Database tables created successfully')
-   ```
+### Prerequisites
+- Python 3.10+
+- [Git](https://git-scm.com/)
+- (Optional) PostgreSQL, though it falls back to SQLite by default.
 
-5. **Add initial supplier configurations**
-   You can add suppliers through the API at `/api/suppliers/` or directly in the database.
+### 1. Clone the repository
+```bash
+git clone https://github.com/yourusername/cartpilot.git
+cd cartpilot
+```
 
-6. **Run the application**
-   ```bash
-   uvicorn app.main:app --reload
-   ```
+### 2. Install dependencies
+```bash
+# Create a virtual environment (recommended)
+python -m venv .venv
+source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
 
-   Or using Docker:
-   ```bash
-   docker-compose up --build
-   ```
+# Install required Python packages
+pip install -r requirements.txt
 
-## Usage
+# Install Playwright browser binaries
+python -m playwright install chromium
+```
 
-1. Open your browser to `http://localhost:8000`
-2. Enter a product name (e.g., "Tito's Vodka 750ml")
-3. Enter quantity
-4. Optionally select a preferred supplier
-5. Click "Search & Add to Cart"
-6. Review results and click "Add to Cart" for desired products
-7. The system will automatically log into suppliers, search for products, and add them to carts
+### 3. Environment Configuration
+Create your local environment file by copying the provided example. **Do not commit `.env` to version control.**
 
-## Configuration
+```bash
+cp .env.example .env
+```
 
-### Supplier Settings
-Each supplier requires CSS selectors for:
-- Login form elements (username, password, submit button)
-- Search form elements (input, submit button)
-- Product result elements (container, name, price, availability, URL)
-- Add to cart button
-- Cart page URL
+Edit the `.env` file to include your database configuration and actual supplier login credentials:
+```env
+# Example SQLite config (or use Postgres)
+# DATABASE_URL=sqlite:///./liquor_procurement.db
 
-These can be configured through the supplier management API or directly in the database.
+# Add your supplier portal credentials here
+SUPPLIER_A_USERNAME=your_email@example.com
+SUPPLIER_A_PASSWORD=your_secure_password
+```
 
-## Security Notes
-- Never commit actual credentials to version control
-- Use environment variables or secure secret management for passwords
-- In production, use HTTPS and implement proper authentication
-- Consider implementing rate limiting to avoid being blocked by supplier sites
+### 4. Initialize Database
+Run the setup script to create database tables and insert initial dummy supplier configurations.
+```bash
+python init_db.py
+```
 
-## Troubleshooting
+### 5. Start the Application
+You can run the full system using the provided runner script:
+```bash
+python run.py
+```
+*(Alternatively, run the Uvicorn server directly: `uvicorn app.main:app --reload`)*
 
-### Common Issues
-1. **Element not found**: Update CSS selectors in supplier configuration
-2. **Login failures**: Verify credentials and check if supplier site changed
-3. **Search timeout**: Increase timeout values or check network connectivity
-4. **CAPTCHA challenges**: Some suppliers may require manual intervention
+Open your browser and navigate to **[http://localhost:8000](http://localhost:8000)** to access the CartPilot dashboard.
 
-### Logs
-Check application logs for detailed error messages. In production, consider implementing proper logging to file or external service.
+---
+
+## 🛠️ Configuration & Customization
+
+### Adding New Suppliers
+You can add suppliers through the API (`/api/suppliers/`) or modify the database directly. Each supplier requires specific CSS selectors to teach the Playwright bot how to navigate their site.
+
+**Required Selectors:**
+- Login Form: `username_selector`, `password_selector`, `login_button_selector`
+- Search Form: `search_input_selector`, `search_button_selector`
+- Product Data: `product_result_selector`, `product_name_selector`, `product_price_selector`, `add_to_cart_selector`
+
+For a complete guide on how to find and configure these selectors, refer to the `SELECTOR_GUIDE.md` file included in this repository.
+
+### Docker Support
+You can easily deploy CartPilot via Docker.
+```bash
+docker-compose up --build
+```
+
+## 🔒 Security Best Practices
+- **Credentials:** The `.env` file is heavily `.gitignore`d. **Never** hardcode or commit supplier passwords.
+- **Portals:** Implement rate-limiting or randomized delays (jitter) if running high-volume searches to avoid triggering anti-bot mechanisms on distributor websites.
+
+## 📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
