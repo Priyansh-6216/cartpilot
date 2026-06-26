@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db/liquor_procurement
+      # Supplier credentials would be set here in production
+      # - SUPPLIER_A_USERNAME=your_username
+      # - SUPPLIER_A_PASSWORD=your_password
+      # - SUPPLIER_B_USERNAME=your_username
+      # - SUPPLIER_B_PASSWORD=your_password
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+      - /app/node_modules  # Prevent overwriting node_modules in container
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=liquor_procurement
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:

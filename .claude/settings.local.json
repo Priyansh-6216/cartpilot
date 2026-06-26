@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(pip install *)",
+      "Bash(curl *)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :8001)",
+      "Bash(taskkill *)",
+      "Bash(cmd *)",
+      "Bash(tasklist)",
+      "Bash(findstr 9904)",
+      "Bash(tasklist *)",
+      "Bash(kill 9904 *)"
+    ]
+  }
+}
