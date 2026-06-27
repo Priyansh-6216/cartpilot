@@ -23,6 +23,7 @@ async def search_products(
     """
     Search for a product across all enabled suppliers (loaded from .env) and return the best matches
     """
+    print("=== search_products called ===", flush=True)
     try:
         # Get all suppliers loaded from environment variables
         suppliers = supplier_service._suppliers  # Access the loaded suppliers directly

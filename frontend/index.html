@@ -8,103 +8,96 @@
 </head>
 <body class="bg-gray-50 min-h-screen">
     <div class="container mx-auto px-4 py-8">
-        <header class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-gray-800">Liquor Procurement Automation</h1>
-            <p class="text-gray-600 mt-2">Automate your liquor store ordering across multiple distributors</p>
-        </header>
+        <nav class="mb-6 flex space-x-4">
+            <button id="navSearch" class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Search</button>
+            <button id="navOrders" class="px-3 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400">Order History</button>
+        </nav>
 
-        <main class="bg-white rounded-lg shadow-md p-6">
-            <form id="searchForm" class="space-y-6">
-                <div>
-                    <label for="productName" class="block text-sm font-medium text-gray-700 mb-2">Product Name</label>
-                    <input type="text" id="productName" name="productName"
-                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                           placeholder="e.g., Tito's Vodka 750ml"
-                           required>
-                </div>
+        <div id="searchSection">
+            <header class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Liquor Procurement Automation</h1>
+                <p class="text-gray-600 mt-2">Automate your liquor store ordering across multiple distributors</p>
+            </header>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <main class="bg-white rounded-lg shadow-md p-6">
+                <form id="searchForm" class="space-y-6">
                     <div>
-                        <label for="quantity" class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
-                        <input type="number" id="quantity" name="quantity" min="1" value="1"
-                               class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label for="productName" class="block text-sm font-medium text-gray-700 mb-2">Product Name</label>
+                        <input type="text" id="productName" name="productName"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               placeholder="e.g., Tito's Vodka 750ml"
+                               required>
                     </div>
 
-                    <div>
-                        <label for="supplierPreference" class="block text-sm font-medium text-gray-700 mb-2">Preferred Supplier (Optional)</label>
-                        <select id="supplierPreference" name="supplierPreference"
-                                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="">Any Supplier</option>
-                            <option value="supplier_a">Supplier A</option>
-                            <option value="supplier_b">Supplier B</option>
-                        </select>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="quantity" class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+                            <input type="number" id="quantity" name="quantity" min="1" value="1"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+
+                        <div>
+                            <label for="supplierPreference" class="block text-sm font-medium text-gray-700 mb-2">Preferred Supplier (Optional)</label>
+                            <select id="supplierPreference" name="supplierPreference"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Any Supplier</option>
+                                <option value="supplier_a">Supplier A</option>
+                                <option value="supplier_b">Supplier B</option>
+                            </select>
+                        </div>
                     </div>
+
+                    <button type="submit"
+                            class="w-full bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            id="searchButton">
+                        Search & Add to Cart
+                    </button>
+                </form>
+
+                <div id="results" class="mt-6 hidden">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Search Results</h2>
+                    <div id="resultsContent"></div>
+                </div>
+            </main>
+        </div>
+
+        <div id="ordersSection" class="hidden">
+            <header class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Order History</h1>
+                <p class="text-gray-600 mt-2">View your past orders</p>
+            </header>
+
+            <main class="bg-white rounded-lg shadow-md p-6">
+                <div class="mb-4 flex justify-between items-center">
+                    <button id="refreshOrders" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                        Refresh Orders
+                    </button>
                 </div>
 
-                <button type="submit"
-                        class="w-full bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        id="searchButton">
-                    Search & Add to Cart
-                </button>
-            </form>
+                <div id="ordersTableWrapper" class="overflow-x-auto">
+                    <table id="ordersTable" class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ordered At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                        </tbody>
+                    </table>
+                </div>
 
-            <div id="results" class="mt-6 hidden">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">Search Results</h2>
-                <div id="resultsContent"></div>
-            </div>
-        </main>
+                <p id="ordersMessage" class="mt-4 text-center text-gray-500"></p>
+            </main>
+        </div>
     </div>
 
     <script>
-        document.getElementById('searchForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const formData = new FormData(e.target);
-            const productName = formData.get('productName');
-            const quantity = parseInt(formData.get('quantity')) || 1;
-            const supplierPreference = formData.get('supplierPreference') || null;
-
-            // Show loading state
-            const button = document.getElementById('searchButton');
-            const originalText = button.innerHTML;
-            button.disabled = true;
-            button.innerHTML = '<span class="inline-flex items-center">Searching...<span class="ml-2 animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span></span>';
-
-            try {
-                // Search for products
-                const searchResponse = await fetch('/api/products/search', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        product_name: productName,
-                        quantity: quantity
-                    })
-                });
-
-                if (!searchResponse.ok) {
-                    throw new Error(`Search failed: ${searchResponse.statusText}`);
-                }
-
-                const searchData = await searchResponse.json();
-
-                // Display results
-                displayResults(searchData, productName, quantity, supplierPreference);
-
-                // Show results section
-                document.getElementById('results').classList.remove('hidden');
-
-            } catch (error) {
-                console.error('Error:', error);
-                alert('An error occurred while searching for products. Please try again.');
-            } finally {
-                // Reset button state
-                button.disabled = false;
-                button.innerHTML = originalText;
-            }
-        });
-
+        // Search functionality (existing)
         function formatPrice(price) {
             if (!price || price === 'Price not available') return price;
             return `$${parseFloat(price).toFixed(2)}`;
@@ -228,6 +221,178 @@
 
             resultsContainer.appendChild(resultsGrid);
         }
+
+        // Order history functionality
+        async function fetchOrders() {
+            const tableBody = document.getElementById('ordersTableBody');
+            const messageEl = document.getElementById('ordersMessage');
+            const refreshBtn = document.getElementById('refreshOrders');
+
+            try {
+                refreshBtn.disabled = true;
+                refreshBtn.textContent = 'Loading...';
+                messageEl.textContent = '';
+
+                const response = await fetch('/api/orders/', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch orders: ${response.statusText}`);
+                }
+
+                const orders = await response.json();
+
+                // Clear table
+                tableBody.innerHTML = '';
+
+                if (orders.length === 0) {
+                    messageEl.textContent = 'No orders found.';
+                    return;
+                }
+
+                orders.forEach(order => {
+                    const row = document.createElement('tr');
+
+                    const idCell = document.createElement('td');
+                    idCell.className = 'px-6 py-4 whitespace-nowrap';
+                    idCell.textContent = order.id;
+                    row.appendChild(idCell);
+
+                    const productCell = document.createElement('td');
+                    productCell.className = 'px-6 py-4 whitespace-nowrap';
+                    productCell.textContent = order.product_name;
+                    row.appendChild(productCell);
+
+                    const quantityCell = document.createElement('td');
+                    quantityCell.className = 'px-6 py-4 whitespace-nowrap';
+                    quantityCell.textContent = order.quantity;
+                    row.appendChild(quantityCell);
+
+                    const supplierCell = document.createElement('td');
+                    supplierCell.className = 'px-6 py-4 whitespace-nowrap';
+                    supplierCell.textContent = order.supplier;
+                    row.appendChild(supplierCell);
+
+                    const statusCell = document.createElement('td');
+                    statusCell.className = 'px-6 py-4 whitespace-nowrap';
+                    statusCell.textContent = order.status;
+                    row.appendChild(statusCell);
+
+                    const dateCell = document.createElement('td');
+                    dateCell.className = 'px-6 py-4 whitespace-nowrap';
+                    dateCell.textContent = order.ordered_at ? new Date(order.ordered_at).toLocaleString() : '';
+                    row.appendChild(dateCell);
+
+                    tableBody.appendChild(row);
+                });
+
+                messageEl.textContent = `Showing ${orders.length} order${orders.length !== 1 ? 's' : ''}`;
+            } catch (error) {
+                console.error('Error fetching orders:', error);
+                messageEl.textContent = 'Error loading orders. Please try again.';
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = 'Refresh Orders';
+            }
+        }
+
+        // DOMContentLoaded event
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show search section by default
+            document.getElementById('searchSection').classList.remove('hidden');
+            document.getElementById('ordersSection').classList.add('hidden');
+
+            // Set active nav button
+            document.getElementById('navSearch').classList.add('bg-blue-600', 'text-white');
+            document.getElementById('navSearch').classList.remove('bg-gray-300', 'text-gray-700');
+            document.getElementById('navOrders').classList.add('bg-gray-300', 'text-gray-700');
+            document.getElementById('navOrders').classList.remove('blue-600', 'text-white');
+
+            // Nav button handlers
+            document.getElementById('navSearch').addEventListener('click', () => {
+                document.getElementById('searchSection').classList.remove('hidden');
+                document.getElementById('ordersSection').classList.add('hidden');
+
+                // Update active states
+                document.getElementById('navSearch').classList.add('bg-blue-600', 'text-white');
+                document.getElementById('navSearch').classList.remove('bg-gray-300', 'text-gray-700');
+                document.getElementById('navOrders').classList.add('bg-gray-300', 'text-gray-700');
+                document.getElementById('navOrders').classList.remove('bg-blue-600', 'text-white');
+            });
+
+            document.getElementById('navOrders').addEventListener('click', () => {
+                document.getElementById('searchSection').classList.add('hidden');
+                document.getElementById('ordersSection').classList.remove('hidden');
+
+                // Update active states
+                document.getElementById('navOrders').classList.add('bg-blue-600', 'text-white');
+                document.getElementById('navOrders').classList.remove('bg-gray-300', 'text-gray-700');
+                document.getElementById('navSearch').classList.add('bg-gray-300', 'text-gray-700');
+                document.getElementById('navSearch').classList.remove('bg-blue-600', 'text-white');
+
+                // Fetch orders when switching to orders view
+                fetchOrders();
+            });
+
+            // Refresh button handler
+            document.getElementById('refreshOrders').addEventListener('click', fetchOrders);
+
+            // Initial load: if we want to show orders on start, we could call fetchOrders here, but we keep search default.
+        });
+
+        // Existing search form listener (unchanged)
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const productName = formData.get('productName');
+            const quantity = parseInt(formData.get('quantity')) || 1;
+            const supplierPreference = formData.get('supplierPreference') || null;
+
+            // Show loading state
+            const button = document.getElementById('searchButton');
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<span class="inline-flex items-center">Searching...<span class="ml-2 animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span></span>';
+
+            try {
+                // Search for products
+                const searchResponse = await fetch('/api/products/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        product_name: productName,
+                        quantity: quantity
+                    })
+                });
+
+                if (!searchResponse.ok) {
+                    throw new Error(`Search failed: ${searchResponse.statusText}`);
+                }
+
+                const searchData = await searchResponse.json();
+
+                // Display results
+                displayResults(searchData, productName, quantity, supplierPreference);
+
+                // Show results section
+                document.getElementById('results').classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while searching for products. Please try again.');
+            } finally {
+                // Reset button state
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        });
     </script>
 </body>
 </html>
