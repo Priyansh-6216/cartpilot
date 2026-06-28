@@ -12,12 +12,20 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-from fastapi import Body
+from pydantic import BaseModel
+
+class SearchRequest(BaseModel):
+    product_name: str
+    quantity: int = 1
+
+class OrderRequest(BaseModel):
+    product_name: str
+    quantity: int
+    supplier_preference: Optional[str] = None
 
 @router.post("/search")
 async def search_products(
-    product_name: str = Body(...),
-    quantity: int = Body(1),
+    request: SearchRequest,
     db: Session = Depends(get_db)
 ):
     """
@@ -36,7 +44,7 @@ async def search_products(
         for supplier in suppliers:
             try:
                 # Search for product using supplier config from environment
-                products = await supplier_service.search_product(supplier.name, product_name)
+                products = await supplier_service.search_product(supplier.name, request.product_name)
                 supplier_results[supplier.name] = products
                 logger.info(f"Searched {supplier.display_name}: found {len(products)} products")
 
@@ -45,12 +53,12 @@ async def search_products(
                 supplier_results[supplier.name] = []  # Continue with other suppliers
 
         # Find best matches using product matcher
-        matches = ProductMatcher.find_best_matches(product_name, supplier_results)
+        matches = ProductMatcher.find_best_matches(request.product_name, supplier_results)
 
         # Format response
         response = {
-            "query": product_name,
-            "quantity": quantity,
+            "query": request.product_name,
+            "quantity": request.quantity,
             "results": {}
         }
 
@@ -81,9 +89,7 @@ async def search_products(
 
 @router.post("/order")
 async def place_order(
-    product_name: str = Body(...),
-    quantity: int = Body(...),
-    supplier_preference: Optional[str] = Body(None),
+    request: OrderRequest,
     db: Session = Depends(get_db)
 ):
     """
@@ -91,7 +97,7 @@ async def place_order(
     """
     try:
         # Search for product first
-        search_result = await search_products(product_name, quantity, db)
+        search_result = await search_products(SearchRequest(product_name=request.product_name, quantity=request.quantity), db)
 
         # Determine best supplier and product
         best_match = None
@@ -105,7 +111,7 @@ async def place_order(
 
         for supplier_display_name, products in search_result["results"].items():
             # Skip if we have a preference and this isn't it
-            if supplier_preference and supplier_display_name != supplier_preference:
+            if request.supplier_preference and supplier_display_name != request.supplier_preference:
                 continue
 
             for product in products:
@@ -117,7 +123,7 @@ async def place_order(
         if not best_match or best_score < 50:  # Require at least 50% confidence
             raise HTTPException(
                 status_code=404,
-                detail=f"No suitable match found for '{product_name}' (best confidence: {best_score}%)"
+                detail=f"No suitable match found for '{request.product_name}' (best confidence: {best_score}%)"
             )
 
         # Get internal supplier name
@@ -139,32 +145,32 @@ async def place_order(
         add_success = await supplier_service.add_to_cart(
             best_supplier_name,
             best_match,
-            quantity
+            request.quantity
         )
 
         if not add_success:
-            raise HTTPException(status_code=500, detail=f"Failed to add {product_name} to cart")
+            raise HTTPException(status_code=500, detail=f"Failed to add {request.product_name} to cart")
 
         # Record order in database (optional)
         from app.database.models import OrderHistory, Supplier
         supplier_db = db.query(Supplier).filter(Supplier.name == best_supplier_name).first()
         if supplier_db:
             order_record = OrderHistory(
-                product_name=product_name,
-                quantity=quantity,
+                product_name=request.product_name,
+                quantity=request.quantity,
                 supplier_id=supplier_db.id,
                 status="success",
-                message=f"Added {quantity} x {product_name} to cart"
+                message=f"Added {request.quantity} x {request.product_name} to cart"
             )
             db.add(order_record)
             db.commit()
 
         return {
             "success": True,
-            "message": f"Successfully added {quantity} x {best_match['product_name']} to {best_supplier_display_name} cart",
+            "message": f"Successfully added {request.quantity} x {best_match['product_name']} to {best_supplier_display_name} cart",
             "supplier": best_supplier_display_name,
             "product": best_match,
-            "quantity": quantity
+            "quantity": request.quantity
         }
 
     except HTTPException:

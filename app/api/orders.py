@@ -6,7 +6,6 @@ from app.database.models import OrderHistory, Supplier
 from datetime import datetime
 
 router = APIRouter(
-    prefix="/api/orders",
     tags=["orders"]
 )
 
@@ -93,7 +92,8 @@ def get_orders_by_supplier(
     for order in orders:
         result.append({
             "id": order.id,
-            "product_name": order.product_name,
+            "product_name":
+             order.product_name,
             "quantity": order.quantity,
             "supplier": supplier.display_name,
             "status": order.status,
